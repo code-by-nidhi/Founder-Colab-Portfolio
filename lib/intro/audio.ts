@@ -74,26 +74,25 @@ export class IntroAudio {
     this.ctx.close().catch(() => {});
   }
 
-  /** A soft tap on glass: a bright fundamental plus the inharmonic partials of a small glass object. */
-  glassTap(gain = 1, pitch = 1) {
+  /** A deep cinematic hit for the logo reveal: a sub thump that drops in pitch, with a soft body. */
+  boom() {
     if (!this.running) return;
     const t = this.ctx.currentTime + 0.005;
-    const base = 1760 * pitch;
-    const partials: [number, number, number][] = [
-      [1, 1, 0.55],
-      [2.76, 0.45, 0.28],
-      [5.4, 0.22, 0.14],
-      [8.93, 0.1, 0.07],
+    const layers: [number, number, number][] = [
+      [55, 0.9, 1.8],
+      [82.4, 0.32, 1.1],
+      [164.8, 0.1, 0.6],
     ];
-    for (const [ratio, amp, decay] of partials) {
+    for (const [freq, amp, decay] of layers) {
       const osc = this.ctx.createOscillator();
-      osc.frequency.value = base * ratio;
-      const env = this.envelope(t, 0.12 * gain * amp, 0.002, decay);
+      osc.frequency.setValueAtTime(freq * 1.8, t);
+      osc.frequency.exponentialRampToValueAtTime(freq, t + 0.14);
+      const env = this.envelope(t, amp, 0.006, decay);
       osc.connect(env).connect(this.bus);
       osc.start(t);
-      osc.stop(t + decay + 0.05);
+      osc.stop(t + decay + 0.1);
     }
-    this.noiseBurst(t, 0.05 * gain, 0.012, "highpass", 5000, 0.7);
+    this.noiseBurst(t, 0.3, 0.16, "lowpass", 700, 0.7);
   }
 
   /** A gentle pad that rises in brightness and volume over `duration` seconds. */
@@ -144,49 +143,6 @@ export class IntroAudio {
     air.connect(band).connect(airGain).connect(this.bus);
     air.start(t);
     air.stop(end + 1);
-  }
-
-  /** One warm chime: a soft major chord with a bell-like overtone and a long tail. */
-  chime() {
-    if (!this.running) return;
-    const t = this.ctx.currentTime + 0.005;
-    const notes: [number, number][] = [
-      [261.63, 0.1],
-      [523.25, 0.16],
-      [659.25, 0.11],
-      [783.99, 0.09],
-      [1046.5, 0.05],
-    ];
-    notes.forEach(([freq, amp], i) => {
-      const start = t + i * 0.012;
-      for (const [ratio, level, type] of [
-        [1, 1, "sine"],
-        [2, 0.25, "sine"],
-        [2.76, 0.06, "sine"],
-      ] as [number, number, OscillatorType][]) {
-        const osc = this.ctx.createOscillator();
-        osc.type = type;
-        osc.frequency.value = freq * ratio;
-        const decay = 2.8 / ratio;
-        const env = this.envelope(start, amp * level, 0.008, decay);
-        osc.connect(env).connect(this.bus);
-        osc.start(start);
-        osc.stop(start + decay + 0.1);
-      }
-    });
-  }
-
-  /** A light mechanical key click. */
-  keyClick() {
-    if (!this.running) return;
-    const t = this.ctx.currentTime + 0.003;
-    this.noiseBurst(t, 0.22, 0.03, "bandpass", 2200 + Math.random() * 1800, 1.1);
-    const thock = this.ctx.createOscillator();
-    thock.frequency.value = 140 + Math.random() * 50;
-    const env = this.envelope(t, 0.08, 0.002, 0.04);
-    thock.connect(env).connect(this.bus);
-    thock.start(t);
-    thock.stop(t + 0.08);
   }
 
   private envelope(start: number, peak: number, attack: number, decay: number) {

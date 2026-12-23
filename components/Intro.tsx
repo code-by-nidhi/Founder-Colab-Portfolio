@@ -1,61 +1,54 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
 import { IntroAudio } from "@/lib/intro/audio";
-import { ease, lerp, progress, seededRandom } from "@/lib/intro/motion";
-import { TIMELINE as T } from "@/lib/intro/timeline";
-import type { IntroScene } from "@/lib/intro/scene";
 
-// Edit these to rebrand the intro.
-const BRAND_NAME = "Gourav Gupta";
-const LOGO_TEXT = "GG."; // the site logo, as in the hero nav
-const LOGO_COLOR = "#f1efe9"; // the logo's colour on the site (--fg)
-const COLORS = {
-  background: "#060b1f", // deep navy
-  primary: "#ff2e63", // the site accent
-  secondary: "#7b3fe4", // the violet of the hero glow
-};
+// Edit these to change the intro.
+const MONOGRAM = "GG"; // the site logo, without its period
+const RIBBON_COLORS = ["#ff2e63", "#ff6b8f", "#c2154a", "#7b3fe4", "#b07cff", "#f1efe9"];
+const RIBBON_COUNT = 72;
+const MIN_HOLD = 1.9; // seconds before the zoom may start (it also waits for the page to load)
 
-const PREFIX = "welcome to ";
-const MESSAGE = PREFIX + BRAND_NAME;
+// Seeded so the ribbons are identical on the server and the client (no hydration mismatch).
+function seededRandom(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
-// When each letter appears: a steady rhythm with small human variations and a beat before the name.
-const LETTER_TIMES = (() => {
-  const rand = seededRandom(5);
-  const gaps = [...MESSAGE].map((_, i) => (i === 0 ? 0 : i === PREFIX.length ? 2.4 : 0.75 + rand() * 0.5));
-  const total = gaps.reduce((a, b) => a + b, 0);
-  let sum = 0;
-  return gaps.map((gap) => {
-    sum += gap;
-    return T.typeStart + ((T.typeEnd - T.typeStart) * sum) / total;
-  });
+const RIBBONS = (() => {
+  const rand = seededRandom(11);
+  return Array.from({ length: RIBBON_COUNT }, () => ({
+    left: rand() * 100,
+    width: 0.004 + rand() ** 2 * 0.06, // in em, so they scale with the logo
+    height: 0.8 + rand() * 0.9,
+    color: RIBBON_COLORS[Math.floor(rand() * RIBBON_COLORS.length)],
+    opacity: 0.45 + rand() * 0.55,
+  }));
 })();
 
-// Cinematic brand intro: a 3D glass-cube sequence that forms the logo, then "welcome to …" types on.
-export default function Intro({ onDone }: { onDone: () => void }) {
+type Props = {
+  /** Called as the intro starts to clear, so the hero can animate in underneath. */
+  onReveal: () => void;
+  /** Called once the intro is gone and can be unmounted. */
+  onDone: () => void;
+};
+
+// Cinematic logo intro: the monogram lands with a deep hit, holds, then the camera dives
+// into it and the letters burst into streaks of light in the site's colours.
+export default function Intro({ onReveal, onDone }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const lineRef = useRef<HTMLParagraphElement>(null);
-  const cursorRef = useRef<HTMLSpanElement>(null);
-  const charRefs = useRef<HTMLSpanElement[]>([]);
   const audioRef = useRef<IntroAudio | null>(null);
   const muted = useRef(false);
-  const done = useRef(false);
+  const skipRef = useRef<() => void>(() => {});
   // null while there is no Web Audio support.
   const [soundOn, setSoundOn] = useState<boolean | null>(null);
-
-  const finish = (fade: boolean) => {
-    if (done.current) return;
-    done.current = true;
-    document.body.style.overflow = "";
-    audioRef.current?.fadeOut(fade ? 0.35 : 0.05);
-    if (fade && rootRef.current) {
-      rootRef.current.dataset.leaving = "";
-      setTimeout(onDone, 350);
-    } else {
-      onDone();
-    }
-  };
 
   const toggleSound = () => {
     const audio = audioRef.current;
@@ -67,16 +60,28 @@ export default function Intro({ onDone }: { onDone: () => void }) {
   };
 
   useEffect(() => {
+    const root = rootRef.current!;
     document.body.style.overflow = "hidden";
 
+    let revealed = false;
+    const reveal = () => {
+      if (revealed) return;
+      revealed = true;
+      onReveal();
+    };
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      document.body.style.overflow = "";
+      reveal();
+      onDone();
+    };
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      finish(false);
+      finish();
       return;
     }
-
-    let cancelled = false;
-    let raf = 0;
-    let scene: IntroScene | null = null;
 
     const audio = IntroAudio.create();
     audioRef.current = audio;
@@ -87,119 +92,130 @@ export default function Intro({ onDone }: { onDone: () => void }) {
       stopListening = audio.onStateChange((running) => setSoundOn(running && !muted.current));
     }
 
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") finish(true);
-    };
-    const onResize = () => scene?.resize();
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("resize", onResize);
+    // Fonts and the page's images (the hero portrait), capped so a slow asset never blocks the site.
+    const pageLoaded =
+      document.readyState === "complete"
+        ? Promise.resolve()
+        : new Promise<void>((r) => window.addEventListener("load", () => r(), { once: true }));
+    const ready = Promise.race([
+      Promise.all([document.fonts.ready, pageLoaded]),
+      new Promise((r) => setTimeout(r, 8000)),
+    ]);
 
-    const updateText = (t: number, typed: number) => {
-      const line = lineRef.current;
-      const cursor = cursorRef.current;
-      const chars = charRefs.current;
-      if (!line || !cursor) return typed;
+    let cancelled = false;
+    let diveTl: gsap.core.Timeline | null = null;
+    const ctx = gsap.context(() => {
+      const q = gsap.utils.selector(root);
+      const [stage] = q(".intro-stage");
+      const [logo] = q(".intro-logo");
+      const [glow] = q(".intro-glow");
+      const canvas = q(".intro-streaks")[0] as HTMLCanvasElement;
+      const g = canvas.getContext("2d");
 
-      const count = LETTER_TIMES.filter((at) => at <= t).length;
-      if (count !== typed) {
-        // Every letter is laid out from the start, so the finished line is centred and nothing shifts.
-        chars.forEach((el, i) => (el.style.visibility = i < count ? "visible" : "hidden"));
-        const prev = chars[count - 1];
-        const x = prev ? prev.offsetLeft + prev.offsetWidth : chars[0].offsetLeft;
-        cursor.style.transform = `translateX(${x}px)`;
-      }
-      line.classList.toggle("is-typing", t >= T.typeStart - 0.05 && t < T.typeEnd + 0.15);
+      // 1. The logo lands. Only opacity and transform animate, so nothing is repainted per frame.
+      const land = gsap
+        .timeline({ delay: 0.3 })
+        .fromTo(logo, { scale: 1.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.8, ease: "power3.out" })
+        .call(() => audio?.boom(), [], 0.04)
+        .fromTo(glow, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 1.3, ease: "power2.out" }, 0)
+        .fromTo(logo, { "--sheen": "150%" }, { "--sheen": "-50%", duration: 1.1, ease: "power2.inOut" }, 0.6);
 
-      const out = ease.inOutCubic(progress(t, T.outro[0], T.outro[1]));
-      line.style.opacity = String(progress(t, T.sceneEnd - 0.2, T.sceneEnd) * (1 - out));
-      line.style.transform = `scale(${lerp(1, 0.9, out)})`;
-      return count;
-    };
+      // 2. The dive. The streaks are drawn on one canvas (cheap), the logo is scaled as a GPU layer.
+      const DIVE = 2.2; // seconds
+      const drawStreaks = (t: number) => {
+        if (!g) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.clearRect(0, 0, w, h);
 
-    const start = async () => {
-      const font =
-        getComputedStyle(document.documentElement).getPropertyValue("--font-display").trim() || "sans-serif";
-      try {
-        await Promise.race([document.fonts.load(`400 100px ${font}`), new Promise((r) => setTimeout(r, 2000))]);
-      } catch {
-        /* draw with whatever font is available */
-      }
+        const em = parseFloat(getComputedStyle(stage).fontSize);
+        const scale = 1 + 25 * (t / DIVE) ** 4; // accelerating zoom
+        const span = em * 1.25; // the streaks start out spread across the logo's width
+        // Fade in as the letters break apart, then fade to black before the site appears.
+        const global = gsap.utils.clamp(0, 1, (DIVE - 0.05 - t) / 0.55);
+        g.globalCompositeOperation = "lighter";
 
-      // The 3D scene loads on demand. Without WebGL, only the typed welcome plays.
-      let created: IntroScene | null = null;
-      try {
-        const { createIntroScene } = await import("@/lib/intro/scene");
-        if (cancelled || !canvasRef.current) return;
-        created = createIntroScene({
-          canvas: canvasRef.current,
-          logoText: LOGO_TEXT,
-          logoFont: font,
-          logoColor: LOGO_COLOR,
-          colors: COLORS,
+        RIBBONS.forEach((r, i) => {
+          const local = gsap.utils.clamp(0, 1, (t - 0.45 - (i % 12) * 0.03) / 0.8);
+          const alpha = 0.8 * r.opacity * (1 - (1 - local) ** 3) * global; // 0.8: overlapping streaks add up, keep them from washing out to white
+          if (alpha < 0.01) return;
+          const x = w / 2 + (r.left / 100 - 0.5) * span * scale;
+          const rw = Math.max(1, r.width * em * scale);
+          if (x + rw * 2 < 0 || x - rw * 2 > w) return;
+          const rh = r.height * em * (0.4 + 1.6 * local) * Math.sqrt(scale);
+          const top = h / 2 - rh / 2;
+          const grad = g.createLinearGradient(0, top, 0, top + rh);
+          grad.addColorStop(0, "transparent");
+          grad.addColorStop(0.3, r.color);
+          grad.addColorStop(0.7, r.color);
+          grad.addColorStop(1, "transparent");
+          g.fillStyle = grad;
+          g.globalAlpha = alpha * 0.22; // soft halo
+          g.fillRect(x - rw, top, rw * 3, rh);
+          g.globalAlpha = alpha;
+          g.fillRect(x, top, rw, rh);
         });
-        await created.warmup();
-      } catch {
-        created?.dispose();
-        created = null;
-      }
-      if (cancelled) {
-        created?.dispose();
-        return;
-      }
-      scene = created;
-      if (scene) canvasRef.current?.setAttribute("data-ready", "");
-
-      const cues = [
-        ...(scene
-          ? [
-              { at: T.impact, play: () => audio?.glassTap(1, 1) },
-              { at: T.land, play: () => audio?.glassTap(0.5, 1.06) },
-              ...scene.emergeTimes.map((at, i) => ({ at, play: () => audio?.glassTap(0.22, 0.85 + (i % 4) * 0.14) })),
-              { at: T.lift, play: () => audio?.swell(T.pop - T.lift) },
-              { at: T.pop, play: () => audio?.chime() },
-            ]
-          : []),
-        ...LETTER_TIMES.map((at) => ({ at, play: () => audio?.keyClick() })),
-      ].sort((a, b) => a.at - b.at);
-
-      const offset = scene ? 0 : T.sceneEnd - 0.5;
-      const t0 = performance.now();
-      let last = t0;
-      let nextCue = 0;
-      let typed = -1;
-      let sceneDone = !scene;
-
-      const frame = (now: number) => {
-        const t = offset + (now - t0) / 1000;
-        const dt = Math.min(0.1, (now - last) / 1000);
-        last = now;
-
-        if (!sceneDone && scene) {
-          scene.render(Math.min(t, T.sceneEnd), dt);
-          sceneDone = t >= T.sceneEnd;
-        }
-        while (nextCue < cues.length && cues[nextCue].at <= t) cues[nextCue++].play();
-        typed = updateText(t, typed);
-        if (rootRef.current) rootRef.current.style.opacity = String(1 - progress(t, T.outro[1], T.end));
-
-        if (t >= T.end) {
-          finish(false);
-          return;
-        }
-        raf = requestAnimationFrame(frame);
+        g.globalAlpha = 1;
       };
-      raf = requestAnimationFrame(frame);
-    };
 
-    start();
+      const dive = () => {
+        if (cancelled || finished) return;
+        audio?.swell(1.8);
+        stage.style.willChange = "transform"; // scale the rendered logo on the GPU instead of repainting it
+        const clock = { t: 0 };
+        diveTl = gsap
+          .timeline({ onComplete: finish })
+          .to(
+            clock,
+            {
+              t: DIVE,
+              duration: DIVE,
+              ease: "none",
+              onUpdate: () => {
+                drawStreaks(clock.t);
+                gsap.set(stage, { scale: 1 + 25 * (clock.t / DIVE) ** 4 });
+              },
+            },
+            0
+          )
+          .to(logo, { opacity: 0, duration: 0.55, ease: "power1.in" }, 0.7)
+          .to(glow, { opacity: 0, duration: 0.9, ease: "power1.in" }, 0.5)
+          .call(() => audio?.fadeOut(0.9), [], DIVE - 0.6)
+          // The screen is black again here: hand over to the hero, then clear the overlay.
+          .call(reveal, [], DIVE - 0.05)
+          .to(root, { opacity: 0, duration: 0.3, ease: "power1.out" }, DIVE);
+      };
+
+      Promise.all([ready, new Promise((r) => setTimeout(r, MIN_HOLD * 1000))]).then(dive);
+
+      // Skipping: a quick fade instead of the full sequence.
+      skipRef.current = () => {
+        if (finished) return;
+        cancelled = true;
+        land.kill();
+        diveTl?.kill();
+        audio?.fadeOut(0.3);
+        reveal();
+        gsap.to(root, { opacity: 0, duration: 0.35, ease: "power2.out", onComplete: finish });
+      };
+    }, root);
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") skipRef.current();
+    };
+    window.addEventListener("keydown", onKey);
 
     return () => {
       cancelled = true;
-      cancelAnimationFrame(raf);
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("resize", onResize);
+      ctx.revert();
       stopListening();
-      scene?.dispose();
       audio?.close();
       document.body.style.overflow = "";
     };
@@ -207,27 +223,16 @@ export default function Intro({ onDone }: { onDone: () => void }) {
   }, []);
 
   return (
-    <div ref={rootRef} className="intro" onClick={() => finish(true)} role="presentation">
-      <canvas ref={canvasRef} className="intro-canvas" aria-hidden />
-      <div className="intro-vignette" aria-hidden />
+    <div ref={rootRef} className="intro" onClick={() => skipRef.current()} role="presentation">
+      <span className="sr-only">Loading</span>
 
-      <p ref={lineRef} className="intro-type">
-        <span className="sr-only">{MESSAGE}</span>
-        <span className="intro-chars" aria-hidden>
-          {[...MESSAGE].map((char, i) => (
-            <span
-              key={i}
-              ref={(el) => {
-                if (el) charRefs.current[i] = el;
-              }}
-              className={i < PREFIX.length ? "intro-prefix" : "intro-brand"}
-            >
-              {char === " " ? "\u00a0" : char}
-            </span>
-          ))}
-        </span>
-        <span ref={cursorRef} className="intro-cursor" aria-hidden />
-      </p>
+      <div className="intro-glow" aria-hidden />
+
+      <canvas className="intro-streaks" aria-hidden />
+
+      <div className="intro-stage" aria-hidden>
+        <span className="intro-logo">{MONOGRAM}</span>
+      </div>
 
       {soundOn !== null && (
         <button
