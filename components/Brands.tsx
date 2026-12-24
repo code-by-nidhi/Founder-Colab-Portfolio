@@ -11,7 +11,7 @@ const PREVIEW_EPISODES = 3;
 
 const brandStyle = (colors: [string, string]) => ({ "--c1": colors[0], "--c2": colors[1] }) as React.CSSProperties;
 
-// "Who's watching?": a large spotlight of the selected brand beside a picker of all of them.
+// "Who are you watching?": a large spotlight of the selected brand beside a picker of all of them.
 // The spotlight cycles through the brands on its own until the visitor hovers or focuses one.
 export default function Brands() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -124,7 +124,7 @@ export default function Brands() {
             <span className="brands-kicker">
               <b>G</b> {BRANDS.length} series · one story
             </span>
-            <h2 className="brands-title">Who&apos;s watching?</h2>
+            <h2 className="brands-title">Who are you watching?</h2>
           </motion.div>
 
           <div className="picker-grid" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>

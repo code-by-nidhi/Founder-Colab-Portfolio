@@ -451,7 +451,7 @@ function TitleNav({ brand, brands }: Props) {
                 </Link>
               ))}
               <Link href="/#brands" role="menuitem" className="tp-menu-foot" onClick={() => setMenuOpen(false)}>
-                Back to Who&apos;s watching?
+                Back to Who are you watching?
               </Link>
             </motion.div>
           )}
