@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
+import BrandMark from "@/components/BrandMark";
+import BrandText from "@/components/BrandText";
+import CourseBackdrop from "@/components/title/CourseBackdrop";
 import { BRANDS } from "@/lib/brands";
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -60,7 +63,8 @@ export default function Brands() {
               transition={{ duration: 0.7, ease: EASE_OUT }}
               aria-hidden
             >
-              <span className="spot-mark">{brand.mark}</span>
+              {brand.theme && <CourseBackdrop theme={brand.theme} variant="tile" />}
+              {brand.logo && <BrandMark brand={brand} className="spot-mark" />}
             </motion.div>
           </AnimatePresence>
 
@@ -77,7 +81,7 @@ export default function Brands() {
                 <b>G</b> Series · {brand.category}
                 {brand.badge && <span className="spot-badge">{brand.badge}</span>}
               </span>
-              <h3 className="spot-title">{brand.name}</h3>
+              <h3 className="spot-title"><BrandText>{brand.name}</BrandText></h3>
               <p className="spot-tagline">{brand.tagline}</p>
               <p className="spot-meta">
                 {brand.since ? <em>{brand.since} – Present</em> : <em>New</em>}
@@ -154,7 +158,7 @@ export default function Brands() {
                   }}
                 >
                   <span className="pick-avatar">
-                    <span className="pick-mark">{b.mark}</span>
+                    <BrandMark brand={b} className="pick-mark" />
                     {i === active && autoplay && <span key={active} className="pick-progress" aria-hidden />}
                   </span>
                   <span className="pick-name">{b.name}</span>

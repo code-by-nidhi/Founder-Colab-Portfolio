@@ -1,18 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
+import BrandMark from "@/components/BrandMark";
+import BrandText from "@/components/BrandText";
+import ReelPlayer from "@/components/ReelPlayer";
+import { INSTAGRAM_URL, REELS, type Reel } from "@/lib/contact";
 import { BRANDS, type BrandSection } from "@/lib/brands";
 import { COURSES } from "@/lib/courses";
 import CourseBackdrop from "@/components/title/CourseBackdrop";
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
-const PORTRAIT_SRC = "/gourav.webp";
+const PORTRAIT_SRC = "/portraits/walking.webp";
 
 const FEATURED = BRANDS.find((b) => b.badge === "MAIN") ?? BRANDS[0];
-// The featured billboard and the story row use the site's own colours (pink accent, hero violet).
-const SITE_COLORS: [string, string] = ["#ff2e63", "#6e28c8"];
+// The featured billboard's headline, one word per line. The words echo the courses in the row below it.
+const FEATURED_HEADLINE = ["Entrepreneur", "Leader", "Founder"];
+// The featured billboard and the reels row use the site's own colours (red into black).
+const SITE_COLORS: [string, string] = ["#e50914", "#2a0306"];
 
 // Each brand's vision "episode", for the Visions row.
 const VISIONS = BRANDS.flatMap((brand) => {
@@ -76,11 +82,14 @@ function Row({ id, title, note, children }: { id?: string; title: string; note?:
 
 // The browse page under the profile picker: a featured billboard and catalogue rows.
 export default function Browse() {
+  const [reel, setReel] = useState<Reel | null>(null);
+
   return (
     <section className="browse" id="browse">
       {/* Featured billboard */}
       <div className="feature" style={brandStyle(SITE_COLORS)}>
         <div className="feature-art" aria-hidden>
+          {FEATURED.theme && <CourseBackdrop theme={FEATURED.theme} variant="tile" />}
           <span className="feature-mark">{FEATURED.mark}</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="feature-portrait" src={PORTRAIT_SRC} alt="" loading="lazy" />
@@ -94,9 +103,13 @@ export default function Browse() {
           transition={{ duration: 0.9, ease: EASE_OUT }}
         >
           <span className="feature-kicker">
-            <b>G</b> Series · Featured
+            <b>G</b> Series · <BrandText>{FEATURED.name}</BrandText>
           </span>
-          <h2 className="feature-title">{FEATURED.name}</h2>
+          <h2 className="feature-title">
+            {FEATURED_HEADLINE.map((word) => (
+              <span key={word}>{word} </span>
+            ))}
+          </h2>
           <p className="feature-meta">
             <span className="feature-rating">U/A</span>
             {FEATURED.since && <span>{FEATURED.since} – Present</span>}
@@ -129,7 +142,7 @@ export default function Browse() {
                 <span className="tile-g" aria-hidden>
                   G
                 </span>
-                <span className="tile-mark">{b.mark}</span>
+                <BrandMark brand={b} className="tile-mark" />
                 {b.badge && <span className="tile-badge">{b.badge}</span>}
               </span>
               <span className="tile-info">
@@ -147,27 +160,41 @@ export default function Browse() {
           ))}
         </Row>
 
-        <Row title={`Top ${FEATURED.sections.length}: The ${FEATURED.name} Story`}>
-          {FEATURED.sections.map((s, i) => (
-            <Link
-              key={s.title}
-              href={`/brands/${FEATURED.slug}#episodes`}
-              className="rank"
-              style={brandStyle(SITE_COLORS)}
-            >
-              <span className="rank-num" aria-hidden>
-                {i + 1}
-              </span>
-              <span className="rank-card">
-                <span className="tile-g" aria-hidden>
-                  G
-                </span>
-                <span className="rank-ep">Episode {i + 1}</span>
-                <strong>{s.title}</strong>
-              </span>
-            </Link>
-          ))}
-        </Row>
+        {REELS.length > 0 && (
+          <div>
+            <Row title={`Top ${REELS.length}: The ${FEATURED.name} Story`} note="Reels from Instagram">
+              {REELS.map((r, i) => (
+                <button
+                  key={r.code}
+                  type="button"
+                  className="rank"
+                  style={brandStyle(SITE_COLORS)}
+                  aria-haspopup="dialog"
+                  onClick={() => setReel(r)}
+                >
+                  <span className="rank-num" aria-hidden>
+                    {i + 1}
+                  </span>
+                  <span className="rank-card">
+                    <span className="rank-cover" style={{ backgroundImage: `url(/reels/${r.code}.webp)` }} aria-hidden />
+                    <span className="tile-g" aria-hidden>
+                      G
+                    </span>
+                    <span className="rank-play" aria-hidden>
+                      <PlayIcon />
+                    </span>
+                    <span className="rank-ep">Reel {i + 1}</span>
+                    <strong>{r.title}</strong>
+                  </span>
+                </button>
+              ))}
+            </Row>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="btn-ghost reels-more">
+              See more on Instagram
+            </a>
+            <ReelPlayer reel={reel} onClose={() => setReel(null)} />
+          </div>
+        )}
 
         <Row title="Visions" note="Where each venture is headed">
           {VISIONS.map(({ brand, section }) => (
@@ -177,9 +204,9 @@ export default function Browse() {
               className="vision"
               style={brandStyle(brand.colors)}
             >
-              <span className="vision-mark">{brand.mark}</span>
+              <BrandMark brand={brand} className="vision-mark" />
               <span className="vision-body">
-                <small>{brand.name}</small>
+                <small><BrandText>{brand.name}</BrandText></small>
                 <strong>{section.title}</strong>
                 <span>{teaser(section)}</span>
               </span>

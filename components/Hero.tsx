@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { stagger, useAnimate } from "framer-motion";
+import BookCall from "@/components/BookCall";
+import SoundIcon from "@/components/SoundIcon";
+import { HERO_THEME_LATEST, IntroAudio } from "@/lib/intro/audio";
 
 // Edit these to change the hero content.
 const NAME = "GOURAV GUPTA";
 const BOTTOM_TEXT = "FOUNDER · EDUCATOR · MENTOR";
-const PROFILE_SRC = "/gourav.webp";
+const PROFILE_SRC = "/portraits/smiling.webp";
 // Set to a video URL (e.g. "/showreel.mp4") to play it when the play button is clicked.
 const VIDEO_SRC = "";
 
@@ -16,6 +19,9 @@ const EASE_IN_OUT: [number, number, number, number] = [0.76, 0, 0.24, 1];
 export default function Hero({ start = true }: { start?: boolean }) {
   const [scope, animate] = useAnimate<HTMLElement>();
   const [playing, setPlaying] = useState(false);
+  const [booking, setBooking] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
+  const themePlayed = useRef(false);
 
   // Non-breaking spaces so the gap between words keeps its width as an inline-block.
   const letters = NAME.replace(/ /g, " ").split("");
@@ -70,18 +76,77 @@ export default function Hero({ start = true }: { start?: boolean }) {
     run();
   }, [animate, scope, start]);
 
+  // Music for the name animation. If the browser is still blocking sound, a click or key press
+  // while the animation runs lets the music join in from that point.
+  useEffect(() => {
+    if (!start) return;
+    const audio = IntroAudio.shared();
+    if (!audio) return;
+    const startedAt = performance.now();
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    themePlayed.current = false;
+
+    const sync = () => {
+      setSoundOn(audio.running && !audio.muted);
+      const elapsed = (performance.now() - startedAt) / 1000;
+      if (calm || themePlayed.current || !audio.running || audio.muted || elapsed > HERO_THEME_LATEST) return;
+      themePlayed.current = true;
+      audio.heroTheme(elapsed < 0.3 ? 0 : elapsed); // a tiny delay should not cut the opening
+    };
+    const unlock = () => {
+      if ((performance.now() - startedAt) / 1000 < HERO_THEME_LATEST) audio.tryStart();
+    };
+
+    // On the next tick, so React's double effect run in development does not start it twice.
+    const first = setTimeout(sync);
+    const stopListening = audio.onStateChange(sync);
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("keydown", unlock);
+    return () => {
+      clearTimeout(first);
+      stopListening();
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+      if (themePlayed.current) audio.fadeOut(0.4); // leaving the page
+    };
+  }, [start]);
+
+  const toggleSound = () => {
+    const audio = IntroAudio.shared();
+    if (!audio) return;
+    audio.setMuted(soundOn);
+    setSoundOn(!soundOn);
+    if (soundOn) return;
+    audio.tryStart();
+    if (!themePlayed.current) {
+      themePlayed.current = true;
+      audio.heroTheme();
+    }
+  };
+
   return (
     <section ref={scope} className="hero">
       <nav className="hero-nav">
         <span className="hero-logo" data-fade>
           GG.
         </span>
-        <a href="#contact" className="hero-cta" data-fade>
-          BOOK A CALL
-        </a>
+        <div className="hero-actions">
+          <button
+            type="button"
+            className="hero-sound"
+            aria-label={soundOn ? "Mute sound" : "Turn sound on"}
+            aria-pressed={soundOn}
+            onClick={toggleSound}
+          >
+            <SoundIcon on={soundOn} />
+          </button>
+          <button type="button" className="hero-cta" data-fade aria-haspopup="dialog" onClick={() => setBooking(true)}>
+            BOOK A CALL
+          </button>
+        </div>
       </nav>
 
-      <div className="hero-heading" data-shrink>
+      <div className="hero-heading">
         <h1 className="hero-title" data-title aria-label={NAME}>
           {letters.map((char, i) => (
             <span key={i} className="hero-letter" aria-hidden {...(i < half ? { "data-left": "" } : { "data-right": "" })}>
@@ -111,6 +176,8 @@ export default function Hero({ start = true }: { start?: boolean }) {
           </svg>
         </span>
       </button>
+
+      <BookCall open={booking} onClose={() => setBooking(false)} />
 
       {playing && (
         <div className="video-modal" role="dialog" aria-modal="true" onClick={() => setPlaying(false)}>

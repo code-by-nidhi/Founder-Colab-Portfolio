@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
+import SoundIcon from "@/components/SoundIcon";
 import { IntroAudio } from "@/lib/intro/audio";
 
 // Edit these to change the intro.
 const MONOGRAM = "GG"; // the site logo, without its period
-const RIBBON_COLORS = ["#ff2e63", "#ff6b8f", "#c2154a", "#7b3fe4", "#b07cff", "#f1efe9"];
+const RIBBON_COLORS = ["#e50914", "#ff4b55", "#b20710", "#7a0610", "#ff8a80", "#f1efe9"];
 const RIBBON_COUNT = 72;
 const MIN_HOLD = 1.9; // seconds before the zoom may start (it also waits for the page to load)
 
@@ -45,7 +46,6 @@ type Props = {
 export default function Intro({ onReveal, onDone }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<IntroAudio | null>(null);
-  const muted = useRef(false);
   const skipRef = useRef<() => void>(() => {});
   // null while there is no Web Audio support.
   const [soundOn, setSoundOn] = useState<boolean | null>(null);
@@ -53,10 +53,9 @@ export default function Intro({ onReveal, onDone }: Props) {
   const toggleSound = () => {
     const audio = audioRef.current;
     if (!audio) return;
-    muted.current = !!soundOn;
-    audio.setMuted(muted.current);
-    if (!muted.current) audio.tryStart(); // inside a click, so the browser allows it
-    setSoundOn(!muted.current && audio.running);
+    audio.setMuted(!!soundOn);
+    if (!audio.muted) audio.tryStart(); // inside a click, so the browser allows it
+    setSoundOn(!audio.muted && audio.running);
   };
 
   useEffect(() => {
@@ -83,13 +82,13 @@ export default function Intro({ onReveal, onDone }: Props) {
       return;
     }
 
-    const audio = IntroAudio.create();
+    const audio = IntroAudio.shared();
     audioRef.current = audio;
     let stopListening = () => {};
     if (audio) {
       audio.tryStart();
       setSoundOn(audio.running);
-      stopListening = audio.onStateChange((running) => setSoundOn(running && !muted.current));
+      stopListening = audio.onStateChange((running) => setSoundOn(running && !audio.muted));
     }
 
     // Fonts and the page's images (the hero portrait), capped so a slow asset never blocks the site.
@@ -201,6 +200,7 @@ export default function Intro({ onReveal, onDone }: Props) {
         land.kill();
         diveTl?.kill();
         audio?.fadeOut(0.3);
+        audio?.tryStart(); // skipping is a click or key press, so the hero may now have sound
         reveal();
         gsap.to(root, { opacity: 0, duration: 0.35, ease: "power2.out", onComplete: finish });
       };
@@ -216,7 +216,6 @@ export default function Intro({ onReveal, onDone }: Props) {
       window.removeEventListener("keydown", onKey);
       ctx.revert();
       stopListening();
-      audio?.close();
       document.body.style.overflow = "";
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -245,14 +244,7 @@ export default function Intro({ onReveal, onDone }: Props) {
             toggleSound();
           }}
         >
-          <svg viewBox="0 0 24 24" aria-hidden>
-            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-            {soundOn ? (
-              <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
-            ) : (
-              <path d="M16 9.5l5 5M21 9.5l-5 5" />
-            )}
-          </svg>
+          <SoundIcon on={soundOn} />
         </button>
       )}
     </div>

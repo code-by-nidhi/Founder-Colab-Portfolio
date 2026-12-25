@@ -1,17 +1,19 @@
-// An animated, themed backdrop for a course's title page and episode reader.
-// Each course gets a pattern that matches its subject; all strokes and fills use the course colours
+// An animated, themed backdrop for a series: its title page, episode reader and cards.
+// The ventures' scenes are in VentureScenes.tsx; the courses' are here. Each course gets a pattern that matches its subject; all strokes and fills use the course colours
 // (--c1, --c2), and all motion is plain CSS, switched off for visitors who prefer reduced motion.
 import type { CourseTheme } from "@/lib/brands";
+import { Campus, Classroom, Code, Globe, Journey, Neural, Studio, Workflow } from "./VentureScenes";
 
 type Props = { theme: CourseTheme; variant?: "hero" | "player" | "tile" };
 
 // Deterministic pseudo-random numbers, so server and client render the same positions.
+// Rounded because Math.sin differs in its last digits between Node and browsers.
 const rand = (seed: number) => {
   const x = Math.sin(seed * 9301 + 49297) * 233280;
-  return x - Math.floor(x);
+  return Math.round((x - Math.floor(x)) * 1e4) / 1e4;
 };
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-const delay = (s: number) => ({ animationDelay: `${s}s` }) as React.CSSProperties;
+const delay = (s: number) => ({ animationDelay: `${Number(s.toFixed(3))}s` }) as React.CSSProperties;
 
 // NextGen Entrepreneur: a constellation of ideas, connecting and lighting up.
 function Spark() {
@@ -200,6 +202,14 @@ const SCENES: Record<CourseTheme, () => React.ReactElement> = {
   spotlight: Spotlight,
   rocket: Rocket,
   stairs: Stairs,
+  journey: Journey,
+  classroom: Classroom,
+  neural: Neural,
+  workflow: Workflow,
+  code: Code,
+  globe: Globe,
+  studio: Studio,
+  campus: Campus,
 };
 
 export default function CourseBackdrop({ theme, variant = "hero" }: Props) {

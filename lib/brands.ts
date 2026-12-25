@@ -7,14 +7,18 @@ export type BrandSection = {
   items?: { label: string; text: string }[];
 };
 
-/** An animated backdrop pattern for a course page (see components/title/CourseBackdrop.tsx). */
-export type CourseTheme = "spark" | "calendar" | "chart" | "circuit" | "spotlight" | "rocket" | "stairs";
+/** An illustrated, animated backdrop (see components/title/CourseBackdrop.tsx): courses first, then ventures. */
+export type CourseTheme =
+  | "spark" | "calendar" | "chart" | "circuit" | "spotlight" | "rocket" | "stairs"
+  | "journey" | "classroom" | "neural" | "workflow" | "code" | "globe" | "studio" | "campus";
 
 export type Brand = {
   slug: string;
   name: string;
   tagline: string;
   mark: string;
+  /** Shown instead of `mark` when set. Use a transparent PNG that reads on a dark background. */
+  logo?: string;
   colors: [string, string];
   badge?: string;
   since?: string;
@@ -29,6 +33,7 @@ export type Brand = {
 export const BRANDS: Brand[] = [
   {
     slug: "gourav-gupta",
+    theme: "journey",
     name: "Gourav Gupta",
     tagline: "Skills should create real opportunities",
     mark: "GG",
@@ -36,7 +41,7 @@ export const BRANDS: Brand[] = [
     badge: "MAIN",
     since: "2016",
     category: "Founder · Educator",
-    role: "FOUNDER & CEO, TECHCADD · ENTREPRENEUR · EDUCATOR · MENTOR",
+    role: "FOUNDER & CEO, techcadd · ENTREPRENEUR · EDUCATOR · MENTOR",
     description:
       "“I have always believed one thing: skills should create real opportunities. Everything I have built starts there.”",
     sections: [
@@ -104,6 +109,8 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "techcadd",
+    theme: "classroom",
+    logo: "/logos/techcadd.png",
     name: "techcadd",
     tagline: "Where skills create real opportunities",
     mark: "TC",
@@ -152,6 +159,8 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "xai",
+    theme: "neural",
+    logo: "/logos/xai.png",
     name: "XAI",
     tagline: "Exploring intelligence. Engineering possibilities.",
     mark: "XAI",
@@ -191,6 +200,8 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "zavi-technologies",
+    theme: "workflow",
+    logo: "/logos/zavi.png",
     name: "Zaavi Technologies",
     tagline: "AI that works the way your business does",
     mark: "Z",
@@ -235,6 +246,8 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "syntax",
+    theme: "code",
+    logo: "/logos/syntax.png",
     name: "Syntax Developers",
     tagline: "Code, clean & simple",
     mark: "</>",
@@ -281,10 +294,12 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "virtual-academy",
+    theme: "globe",
+    logo: "/logos/virtual-academy.png",
     name: "Virtual Academy",
     tagline: "Learn from anywhere",
     mark: "VA",
-    colors: ["#ff5fa2", "#b0246a"],
+    colors: ["#d65fe0", "#3b1f8f"],
     category: "E-learning",
     role: "ONLINE LEARNING · PERSONALISED MENTORSHIP",
     description:
@@ -324,6 +339,8 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "iam",
+    theme: "studio",
+    logo: "/logos/iam.png",
     name: "IAM",
     tagline: "Where creativity meets technology",
     mark: "IAM",
@@ -368,6 +385,7 @@ export const BRANDS: Brand[] = [
   },
   {
     slug: "eductech-infosys",
+    theme: "campus",
     name: "Edutech Infosys",
     tagline: "Education, powered by technology",
     mark: "EI",

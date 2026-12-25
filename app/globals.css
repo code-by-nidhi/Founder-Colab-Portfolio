@@ -2,7 +2,7 @@
   --bg: #000;
   --fg: #f1efe9;
   --muted: #8a8aa0;
-  --accent: #ff2e63;
+  --accent: #e50914;
 }
 
 *,
@@ -37,36 +37,14 @@ body::-webkit-scrollbar {
   display: none;
 }
 
-/* ---------- Slide stack ---------- */
-
-.slide-stack {
-  background: #000;
-}
-
-.slide {
-  position: relative;
-  height: 100vh;
-  overflow: hidden;
-}
-
-/* Later slides sit on top of the ones they cover, with a lit top edge and a shadow cast upward. */
-.slide + .slide {
-  z-index: 1;
-  overflow: visible;
-}
-
-.slide + .slide > * {
-  box-shadow: 0 -40px 80px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(241, 239, 233, 0.16);
-}
-
-.slide > * {
-  height: 100%;
-  transform-origin: 50% 50%;
-}
-
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* "techcadd" is always written in lowercase (see BrandText). */
+.keep-lower {
+  text-transform: none;
 }
 
 /* ---------- Hero ---------- */
@@ -107,7 +85,45 @@ a {
   letter-spacing: 0.02em;
 }
 
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-sound {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(241, 239, 233, 0.35);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s;
+}
+
+.hero-sound:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.hero-sound svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .hero-cta {
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -156,7 +172,7 @@ a {
   aspect-ratio: 1;
   translate: -50% 0;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 46, 99, 0.45) 0%, rgba(110, 40, 200, 0.22) 38%, transparent 65%);
+  background: radial-gradient(circle, rgba(229, 9, 20, 0.5) 0%, rgba(122, 6, 16, 0.32) 38%, transparent 65%);
   filter: blur(30px);
   z-index: 1;
   pointer-events: none;
@@ -240,7 +256,7 @@ a {
   place-items: center;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 0 rgba(255, 46, 99, 0.6);
+  box-shadow: 0 0 0 0 rgba(229, 9, 20, 0.6);
   animation: hero-pulse 2.2s ease-out infinite;
   transition: transform 0.3s;
 }
@@ -269,10 +285,10 @@ a {
 
 @keyframes hero-pulse {
   70% {
-    box-shadow: 0 0 0 18px rgba(255, 46, 99, 0);
+    box-shadow: 0 0 0 18px rgba(229, 9, 20, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 46, 99, 0);
+    box-shadow: 0 0 0 0 rgba(229, 9, 20, 0);
   }
 }
 
@@ -353,7 +369,7 @@ a {
   user-select: none;
 }
 
-/* The hero's pink-to-violet glow, blooming behind the logo. */
+/* The hero's red glow, blooming behind the logo. */
 .intro-glow {
   position: absolute;
   left: 50%;
@@ -365,10 +381,10 @@ a {
   /* Soft enough without a blur filter, which would be expensive to animate. */
   background: radial-gradient(
     circle,
-    rgba(255, 46, 99, 0.3) 0%,
-    rgba(200, 40, 120, 0.2) 18%,
-    rgba(110, 40, 200, 0.12) 36%,
-    rgba(110, 40, 200, 0.04) 52%,
+    rgba(229, 9, 20, 0.32) 0%,
+    rgba(178, 7, 16, 0.22) 18%,
+    rgba(122, 6, 16, 0.14) 36%,
+    rgba(122, 6, 16, 0.05) 52%,
     transparent 66%
   );
   opacity: 0;
@@ -397,17 +413,17 @@ a {
     linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, 0.7) 50%, transparent 58%),
     linear-gradient(
       90deg,
-      #9e0e37 0%,
-      #ff2e63 10%,
-      #e8215a 22%,
-      #a8103c 30%,
-      #ff3d6e 40%,
-      #ff2e63 50%,
-      #9e0e37 52%,
-      #ff2e63 62%,
-      #c2154a 74%,
-      #ff4a76 86%,
-      #a8103c 100%
+      #7a0610 0%,
+      #e50914 10%,
+      #c90812 22%,
+      #8a0710 30%,
+      #f6202b 40%,
+      #e50914 50%,
+      #7a0610 52%,
+      #e50914 62%,
+      #b20710 74%,
+      #ff3b44 86%,
+      #8a0710 100%
     ),
     linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.25));
   background-blend-mode: normal, normal, overlay;
@@ -482,7 +498,7 @@ a {
   background: var(--bg);
 }
 
-/* The hero's pink-to-violet glow, behind everything. */
+/* The hero's red glow, behind everything. */
 .brands-glow {
   position: absolute;
   left: 62%;
@@ -491,7 +507,7 @@ a {
   aspect-ratio: 1.6;
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(255, 46, 99, 0.14) 0%, rgba(110, 40, 200, 0.09) 38%, transparent 68%);
+  background: radial-gradient(ellipse, rgba(229, 9, 20, 0.16) 0%, rgba(122, 6, 16, 0.12) 38%, transparent 68%);
   pointer-events: none;
 }
 
@@ -505,7 +521,7 @@ a {
   gap: clamp(28px, 4vw, 64px);
 }
 
-/* Shared: the pink Anton "G" used as a series mark. */
+/* Shared: the red Anton "G" used as a series mark. */
 .brands-kicker b,
 .spot-kicker b,
 .feature-kicker b,
@@ -881,7 +897,7 @@ a {
 
 .browse {
   position: relative;
-  z-index: 2; /* above the slide stack's shadows */
+  z-index: 2;
   background: var(--bg);
   padding-bottom: clamp(64px, 10vh, 120px);
   scroll-margin-top: 0;
@@ -896,7 +912,7 @@ a {
   padding: clamp(80px, 12vh, 140px) clamp(16px, 4vw, 48px) clamp(48px, 8vh, 96px);
   background:
     radial-gradient(ellipse 60% 70% at 78% 45%, color-mix(in srgb, var(--c1) 35%, transparent), transparent 70%),
-    radial-gradient(ellipse 50% 60% at 95% 90%, rgba(110, 40, 200, 0.22), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 95% 90%, rgba(122, 6, 16, 0.3), transparent 70%),
     var(--bg);
 }
 
@@ -973,10 +989,14 @@ a {
 .feature-title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(3.2rem, 9vw, 7.5rem);
-  line-height: 0.92;
+  font-size: clamp(3.2rem, 7.4vw, 6.6rem);
+  line-height: 0.96;
   text-transform: uppercase;
   text-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+}
+
+.feature-title span {
+  display: block;
 }
 
 .feature-meta {
@@ -1759,7 +1779,7 @@ a {
   inset: 0;
   background:
     radial-gradient(ellipse 55% 80% at 70% 45%, color-mix(in srgb, var(--c1) 50%, transparent), transparent 70%),
-    radial-gradient(ellipse 40% 55% at 100% 100%, rgba(110, 40, 200, 0.28), transparent 70%),
+    radial-gradient(ellipse 40% 55% at 100% 100%, rgba(122, 6, 16, 0.32), transparent 70%),
     radial-gradient(ellipse 35% 40% at 85% 10%, color-mix(in srgb, var(--c2) 40%, transparent), transparent 70%),
     #050505;
   animation: tp-fade 1.4s ease-out both;
@@ -1956,7 +1976,6 @@ a {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 16px;
-  max-width: 1100px;
   margin-bottom: 14px;
 }
 
@@ -1982,7 +2001,6 @@ a {
 
 .tp-episodes {
   list-style: none;
-  max-width: 1100px;
   border-top: 1px solid rgba(241, 239, 233, 0.1);
 }
 
@@ -2126,9 +2144,8 @@ a {
 /* More like this */
 
 .tp-more {
-  max-width: 1100px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 16px;
 }
 
@@ -2261,7 +2278,6 @@ a {
 /* About */
 
 .tp-about {
-  max-width: 1100px;
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: clamp(20px, 4vw, 56px);
@@ -3131,4 +3147,641 @@ a {
   .cb-draw { stroke-dashoffset: 0; }
   .cb-cell-on,
   .cb-step-on { opacity: 1; }
+}
+
+/* ---------- Brand logos (BrandMark with a logo instead of initials) ---------- */
+
+.has-logo {
+  display: grid;
+  place-items: center;
+}
+
+.has-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+
+/* In the catalogue rows and cards, logos sit straight on the page with no fill behind them.
+   The picker tiles ("Who are you watching?") keep their brand colour. */
+.tile:has(.tile-mark.has-logo),
+.tile-art:has(.has-logo),
+.tp-card-art:has(.has-logo) {
+  background: none;
+}
+
+.tile-art:has(.has-logo) {
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(241, 239, 233, 0.16);
+}
+
+/* The logo fills the whole card or tile. */
+.pick-mark.has-logo,
+.tile-mark.has-logo,
+.tp-card-mark.has-logo {
+  position: absolute;
+  inset: 0;
+}
+
+.pick-mark.has-logo {
+  padding: 9%;
+}
+
+.tile-mark.has-logo,
+.tp-card-mark.has-logo {
+  padding: 11% 16%;
+}
+
+.tile-art:has(.has-logo) .tile-g,
+.tp-card-art:has(.has-logo) .tp-card-g {
+  color: var(--accent);
+}
+
+.tp-card-next,
+.tp-card-play {
+  z-index: 1;
+}
+
+.spot-mark.has-logo {
+  right: clamp(18px, 3vw, 40px);
+  top: clamp(18px, 3vw, 40px);
+  translate: none;
+  width: clamp(130px, 19vw, 270px);
+  height: clamp(74px, 10.5vw, 150px);
+  mix-blend-mode: normal;
+}
+
+.vision-mark.has-logo {
+  width: 92px;
+  height: 60px;
+  background: none;
+}
+
+.tp-avatar.has-logo {
+  background: none;
+}
+
+/* Same width for logos and initials, so the names in the menu line up. */
+.tp-avatar.has-logo,
+.tp-menu-item .tp-avatar {
+  width: 60px;
+}
+
+.tp-hero-logo {
+  width: 220px;
+  height: 96px;
+}
+
+.tp-hero-logo img {
+  object-position: 0 50%;
+}
+
+.tp-ep-thumb-mark.has-logo {
+  width: 52px;
+  height: 28px;
+}
+
+.player-cover-mark.has-logo {
+  width: 120px;
+  height: 60px;
+}
+
+@media (max-width: 860px) {
+  .player-cover-mark.has-logo {
+    width: 84px;
+    height: 42px;
+  }
+}
+
+@media (max-width: 700px) {
+  .tp-hero-logo img {
+    object-position: 50% 50%;
+  }
+}
+
+/* ---------- "Book a call" popup ---------- */
+
+html:has(.book[open]) {
+  overflow: hidden;
+}
+
+.book {
+  margin: auto;
+  width: min(980px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border: 0;
+  border-radius: 22px;
+  background: #0b0b0b;
+  color: var(--fg);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(241, 239, 233, 0.12);
+}
+
+.book[open] {
+  animation: tp-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.book::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.book-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.book-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  cursor: pointer;
+}
+
+.book svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.book-side,
+.book-main {
+  padding: clamp(28px, 5vw, 56px);
+}
+
+.book-side {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  background: radial-gradient(circle at 15% 0%, rgba(229, 9, 20, 0.22), transparent 60%);
+}
+
+.book-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.book-lead {
+  line-height: 1.55;
+  color: rgba(241, 239, 233, 0.75);
+}
+
+.book-person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid rgba(241, 239, 233, 0.14);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.book-person img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 0;
+  background: linear-gradient(145deg, #e50914, #4a0409);
+}
+
+.book-person small {
+  display: block;
+  margin-top: 3px;
+  color: rgba(241, 239, 233, 0.65);
+}
+
+.book-links {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.book-links a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid rgba(241, 239, 233, 0.14);
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.book-links a:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(241, 239, 233, 0.4);
+}
+
+.book-main {
+  background: linear-gradient(155deg, #b20710 0%, #5c050b 45%, #0b0b0b 100%);
+}
+
+.book-form {
+  display: grid;
+  gap: 16px;
+}
+
+.book-form h3 {
+  margin-bottom: 6px;
+  padding-right: 48px;
+  font-size: 1.25rem;
+}
+
+.book-form input,
+.book-form select,
+.book-form textarea {
+  display: block;
+  width: 100%;
+  padding: 16px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  background-color: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font: inherit;
+  font-size: 1rem;
+}
+
+/* Own arrow, so it can sit away from the border. */
+.book-form select {
+  appearance: none;
+  padding-right: 52px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 18px center;
+  background-size: 18px;
+}
+
+.book-form textarea {
+  resize: vertical;
+}
+
+.book-form ::placeholder {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.book-form option,
+.book-form optgroup {
+  background: #141414;
+  color: #fff;
+}
+
+.book :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.book-submit {
+  justify-self: start;
+  margin-top: 6px;
+  padding: 16px 32px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #141414;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.book-submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.book-whatsapp {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Hidden from people; catches bots that fill in every field. */
+.book-form .book-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+}
+
+.book-error {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.book-note {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  line-height: 1.55;
+}
+
+.book-note strong {
+  font-size: 1.4rem;
+}
+
+@media (max-width: 720px) {
+  .book-card {
+    grid-template-columns: 1fr;
+  }
+
+  .book-side {
+    gap: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book[open] {
+    animation: none;
+  }
+}
+
+/* ---------- Instagram reels (numbered row + popup) ---------- */
+
+button.rank {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The reel's cover, darkened at the bottom behind the title. Above it sit the "G", play and text. */
+.rank-cover {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+.rank-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.45) 40%, rgba(0, 0, 0, 0.1) 70%);
+}
+
+.rank-card > :not(.rank-cover, .tile-g, .rank-play) {
+  position: relative;
+}
+
+.rank-play {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  translate: -50% -50%;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+.rank-play svg {
+  width: 22px;
+  fill: currentColor;
+  margin-left: 2px;
+}
+
+html:has(.reel-player[open]) {
+  overflow: hidden;
+}
+
+.reel-player {
+  margin: auto;
+  width: min(400px, calc(100% - 32px));
+  max-width: none;
+  max-height: none;
+  padding: 52px 0 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+
+.reel-player::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+}
+
+.reel-player iframe {
+  display: block;
+  width: 100%;
+  height: min(740px, calc(100dvh - 84px));
+  border: 0;
+  border-radius: 12px;
+  background: #141414;
+}
+
+.reel-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  cursor: pointer;
+}
+
+.reel-close svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.reels-more {
+  width: fit-content;
+  margin-left: clamp(16px, 4vw, 48px);
+}
+
+/* ============ Illustrations ============ */
+
+/* Shared by the venture scenes (components/title/VentureScenes.tsx) */
+
+.cb-solid { fill: color-mix(in srgb, var(--c1) 78%, var(--c2)); }
+.cb-paper { fill: #f4f1ec; }
+.cb-panel { fill: color-mix(in srgb, var(--c2) 26%, #0a0a0c); stroke: color-mix(in srgb, var(--c1) 70%, transparent); stroke-width: 3; }
+.cb-hole { fill: #0c0c0f; }
+.cb-ink { fill: none; stroke: #f4f1ec; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.cb-faint { opacity: 0.35; }
+.cb-bold { stroke-width: 12; }
+.cb-person { fill: color-mix(in srgb, var(--c2) 60%, #08080a); stroke: color-mix(in srgb, var(--c1) 55%, transparent); stroke-width: 3; }
+.cb-link { stroke: color-mix(in srgb, var(--c1) 22%, transparent); stroke-width: 1.5; }
+.cb-globe { fill: none; stroke: color-mix(in srgb, var(--c1) 38%, transparent); stroke-width: 2.5; }
+.cb-window { fill: #ffe9a8; }
+.cb-glyph { fill: color-mix(in srgb, var(--c1) 60%, transparent); font: 400 120px var(--font-display, sans-serif); }
+
+.cb-hill-far { fill: color-mix(in srgb, var(--c2) 45%, #0a0a0c); }
+.cb-hill { fill: color-mix(in srgb, var(--c2) 80%, #0a0a0c); }
+.cb-road { fill: none; stroke: #111114; stroke-width: 34; stroke-linecap: round; }
+.cb-road-dash { fill: none; stroke: #f4f1ec; stroke-width: 4; stroke-dasharray: 18 18; animation: cb-dash 2.4s linear infinite; }
+.cb-stop { fill: #fff; stroke: var(--c1); stroke-width: 6; }
+
+.cb-hover { animation: cb-hover 5s ease-in-out infinite alternate; }
+.cb-spin { animation: cb-spin 24s linear infinite; }
+.cb-blink { transform-box: fill-box; transform-origin: center; animation: cb-blink 4.5s linear infinite; }
+.cb-clap { transform-box: fill-box; transform-origin: 0 100%; animation: cb-clap 4s ease-in-out infinite; }
+.cb-type { animation: cb-type 9s linear infinite both; }
+
+@keyframes cb-hover { from { transform: translateY(-9px); } to { transform: translateY(9px); } }
+@keyframes cb-spin { to { transform: rotate(360deg); } }
+@keyframes cb-dash { to { stroke-dashoffset: -72; } }
+@keyframes cb-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes cb-clap { 0%, 60%, 100% { transform: rotate(-14deg); } 70%, 80% { transform: rotate(0deg); } }
+@keyframes cb-type { 0% { opacity: 0; } 4%, 92% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Spotlight on the home page: the scene on the right, darkened towards the text. */
+.spot-bg:has(.cb) {
+  background:
+    radial-gradient(circle at 70% 35%, color-mix(in srgb, var(--c1) 45%, transparent), transparent 62%),
+    linear-gradient(135deg, color-mix(in srgb, var(--c2) 70%, #000), #070707);
+}
+
+.spot-bg > .cb--tile {
+  left: 24%;
+  top: 8%;
+  opacity: 0.8;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%), linear-gradient(to bottom, transparent, #000 18%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 22%), linear-gradient(to bottom, transparent, #000 18%);
+  mask-composite: intersect;
+}
+
+.spot-bg:has(.cb)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.6) 45%, transparent 85%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 55%);
+}
+
+.spot-mark.has-logo {
+  z-index: 1;
+  filter: drop-shadow(0 2px 14px rgba(0, 0, 0, 0.9));
+}
+
+.feature-art > .cb--tile {
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 45%);
+  mask-image: linear-gradient(to right, transparent, #000 45%);
+}
+
+/* "More like this" cards that have no logo */
+.tp-card-art:has(.cb) {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--c1) 55%, transparent), transparent 60%),
+    linear-gradient(135deg, color-mix(in srgb, var(--c2) 85%, #000), #080808);
+}
+
+.tp-card-art > .tp-card-mark:not(.has-logo) {
+  position: relative;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.8);
+}
+
+/* Episode artwork (components/title/EpisodeArt.tsx) */
+.ea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.28));
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ea-soft { fill: rgba(255, 255, 255, 0.2); stroke: none; }
+.ea-fill { fill: #fff; stroke: none; }
+.ea-cut { stroke: var(--c2); }
+.ea-bold { stroke-width: 9; }
+
+.tp-ep:hover .ea { transform: scale(1.06); }
+
+/* Keeps white line work readable on the lighter brand colours. */
+.tp-ep-thumb,
+.player-cover {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.16)),
+    radial-gradient(circle at calc(15% + var(--i) * 11%) 20%, rgba(255, 255, 255, 0.2), transparent 50%),
+    linear-gradient(calc(120deg + var(--i) * 30deg), var(--c1), var(--c2));
+}
+
+/* A dark corner behind the logo, so logos close to their own brand colour still stand out. */
+.tp-ep-thumb:has(.has-logo)::before,
+.player-cover:has(.has-logo)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 62% 75% at 100% 0%, rgba(6, 4, 14, 0.82), transparent);
+}
+
+/* Scenes are busier than plain colour, so the text side of the banner is a little darker. */
+@media (min-width: 701px) {
+  .tp-hero--course .tp-hero-shade {
+    background:
+      linear-gradient(77deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.66) 34%, transparent 60%),
+      linear-gradient(to top, var(--bg) 0%, transparent 28%);
+  }
+}
+
+/* Phones: the scene stays behind the photo, clear of the text, and thumbnail logos shrink. */
+@media (max-width: 700px) {
+  .cb--hero {
+    bottom: auto;
+    height: 62vh;
+    -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent);
+    mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  }
+
+  .tp-ep-thumb-mark.has-logo {
+    width: 32px;
+    height: 18px;
+    top: 4px;
+    right: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ea { transition: none; }
 }

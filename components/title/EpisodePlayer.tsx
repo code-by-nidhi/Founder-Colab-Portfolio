@@ -4,9 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import BrandMark from "@/components/BrandMark";
+import BrandText from "@/components/BrandText";
 import type { Brand } from "@/lib/brands";
 import { readingMinutes } from "@/lib/episodes";
 import CourseBackdrop from "./CourseBackdrop";
+import EpisodeArt from "./EpisodeArt";
 
 const AUTONEXT_SECONDS = 10;
 
@@ -141,13 +144,14 @@ export default function EpisodePlayer({ brand, index, nextBrand, basePath = "/br
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="player-cover" style={{ "--i": index } as React.CSSProperties} aria-hidden>
+            <EpisodeArt title={episode.title} index={index} />
             <span className="player-cover-num">{String(index + 1).padStart(2, "0")}</span>
-            <span className="player-cover-mark">{brand.mark}</span>
+            <BrandMark brand={brand} className="player-cover-mark" />
           </div>
           <span className="player-kicker">
-            <b>G</b> {brand.name} · Episode {index + 1}
+            <b>G</b> <BrandText>{brand.name}</BrandText> · Episode {index + 1}
           </span>
-          <h2 className="player-title">{episode.title}</h2>
+          <h2 className="player-title"><BrandText>{episode.title}</BrandText></h2>
           <p className="player-meta">{readingMinutes(episode)} min read</p>
 
           <div className="player-body">

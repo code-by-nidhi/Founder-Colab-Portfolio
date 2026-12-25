@@ -5,7 +5,6 @@ import Intro from "@/components/Intro";
 import Hero from "@/components/Hero";
 import Brands from "@/components/Brands";
 import Browse from "@/components/Browse";
-import SlideStack from "@/components/SlideStack";
 
 // Survives client-side navigation, so coming back from a brand page skips the intro.
 let introPlayed = false;
@@ -26,10 +25,8 @@ export default function Home() {
           }}
         />
       )}
-      <SlideStack>
-        <Hero start={heroStart} />
-        <Brands />
-      </SlideStack>
+      <Hero start={heroStart} />
+      <Brands />
       <Browse />
     </main>
   );

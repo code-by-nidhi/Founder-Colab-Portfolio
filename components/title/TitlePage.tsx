@@ -3,13 +3,17 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import BrandMark from "@/components/BrandMark";
+import BrandText from "@/components/BrandText";
 import type { Brand } from "@/lib/brands";
 import { readingMinutes, teaser } from "@/lib/episodes";
 import { episodeKey, toggleIn, useWatch } from "@/lib/watch";
 import CourseBackdrop from "./CourseBackdrop";
+import EpisodeArt from "./EpisodeArt";
 import EpisodePlayer from "./EpisodePlayer";
 
-const PORTRAIT_SRC = "/gourav.webp";
+// The pages take turns with these photos.
+const PORTRAITS = ["/portraits/smiling.webp", "/portraits/walking.webp", "/portraits/walking-side.webp"];
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 // Short items with a number in them ("Founded: 2016", "Learners trained: 25,500+") are shown as facts.
 const FACT_MAX_LENGTH = 32;
@@ -114,14 +118,15 @@ export default function TitlePage({ brand, brands, basePath = "/brands", homeHas
           <span className="tp-hero-mark">{brand.mark}</span>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="tp-hero-portrait" src={PORTRAIT_SRC} alt="" />
+        <img className="tp-hero-portrait" src={PORTRAITS[index % PORTRAITS.length]} alt="" />
         <div className="tp-hero-shade" aria-hidden />
 
         <div className="tp-hero-info">
           <span className="tp-kicker">
             <b>G</b> Series
           </span>
-          <h1 className="tp-title">{brand.name}</h1>
+          {brand.logo && <BrandMark brand={brand} className="tp-hero-logo" />}
+          <h1 className="tp-title"><BrandText>{brand.name}</BrandText></h1>
 
           {brand.badge === "MAIN" && (
             <p className="tp-top">
@@ -210,12 +215,11 @@ export default function TitlePage({ brand, brands, basePath = "/brands", homeHas
                 <button type="button" className={`tp-ep${i === playIndex ? " is-next" : ""}`} onClick={() => open(i)}>
                   <span className="tp-ep-index">{i + 1}</span>
                   <span className="tp-ep-thumb" style={{ "--i": i } as React.CSSProperties}>
+                    <EpisodeArt title={ep.title} index={i} />
                     <span className="tp-ep-thumb-num" aria-hidden>
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <span className="tp-ep-thumb-mark" aria-hidden>
-                      {brand.mark}
-                    </span>
+                    <BrandMark brand={brand} className="tp-ep-thumb-mark" />
                     <span className="tp-ep-thumb-play" aria-hidden>
                       <PlayIcon />
                     </span>
@@ -258,10 +262,11 @@ export default function TitlePage({ brand, brands, basePath = "/brands", homeHas
                 transition={{ duration: 0.5, ease: EASE_OUT, delay: (i % 4) * 0.05 }}
               >
                 <Link href={`${basePath}/${b.slug}`} className="tp-card-art" aria-label={`Open ${b.name}`}>
+                  {b.theme && !b.logo && <CourseBackdrop theme={b.theme} variant="tile" />}
                   <span className="tp-card-g" aria-hidden>
                     G
                   </span>
-                  <span className="tp-card-mark">{b.mark}</span>
+                  <BrandMark brand={b} className="tp-card-mark" />
                   {b.slug === nextBrand.slug && <span className="tp-card-next">Up next</span>}
                   <span className="tp-card-play" aria-hidden>
                     <PlayIcon />
@@ -338,7 +343,7 @@ export default function TitlePage({ brand, brands, basePath = "/brands", homeHas
             <dl className="tp-facts">
               {facts.map((f) => (
                 <div key={f.label}>
-                  <dt>{f.label}</dt>
+                  <dt><BrandText>{f.label}</BrandText></dt>
                   <dd>{f.text}</dd>
                 </div>
               ))}
@@ -427,9 +432,7 @@ function TitleNav({ brand, brands, basePath, homeHash }: Required<Props>) {
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((o) => !o)}
         >
-          <span className="tp-avatar" style={brandStyle(brand.colors)}>
-            {brand.mark}
-          </span>
+          <BrandMark brand={brand} className="tp-avatar" style={brandStyle(brand.colors)} />
           <svg viewBox="0 0 24 24" aria-hidden className={menuOpen ? "is-open" : undefined}>
             <path d="M6 9l6 6 6-6" />
           </svg>
@@ -454,9 +457,7 @@ function TitleNav({ brand, brands, basePath, homeHash }: Required<Props>) {
                   className={`tp-menu-item${b.slug === brand.slug ? " is-current" : ""}`}
                   onClick={() => setMenuOpen(false)}
                 >
-                  <span className="tp-avatar" style={brandStyle(b.colors)}>
-                    {b.mark}
-                  </span>
+                  <BrandMark brand={b} className="tp-avatar" style={brandStyle(b.colors)} />
                   {b.name}
                 </Link>
               ))}
