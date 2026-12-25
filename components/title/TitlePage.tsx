@@ -13,7 +13,14 @@ const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 // Short items with a number in them ("Founded: 2016", "Learners trained: 25,500+") are shown as facts.
 const FACT_MAX_LENGTH = 32;
 
-type Props = { brand: Brand; brands: Brand[] };
+type Props = {
+  brand: Brand;
+  brands: Brand[];
+  /** Where these series' pages live: /brands for the ventures, /courses for the courses. */
+  basePath?: string;
+  /** Where the nav's "Series" link and the switcher's footer lead back to on the home page. */
+  homeHash?: string;
+};
 
 const brandStyle = (colors: [string, string]) => ({ "--c1": colors[0], "--c2": colors[1] }) as React.CSSProperties;
 
@@ -25,7 +32,7 @@ const PlayIcon = () => (
 
 // A brand's page, laid out like a streaming title page: billboard, episodes, more like this and
 // details, with a full-screen reader for the episodes and viewing progress saved in the browser.
-export default function TitlePage({ brand, brands }: Props) {
+export default function TitlePage({ brand, brands, basePath = "/brands", homeHash = "#brands" }: Props) {
   const index = brands.findIndex((b) => b.slug === brand.slug);
   const nextBrand = brands[(index + 1) % brands.length];
   const others = brands.filter((b) => b.slug !== brand.slug);
@@ -97,7 +104,7 @@ export default function TitlePage({ brand, brands }: Props) {
 
   return (
     <main className="tp" style={brandStyle(brand.colors)}>
-      <TitleNav brand={brand} brands={brands} />
+      <TitleNav brand={brand} brands={brands} basePath={basePath} homeHash={homeHash} />
 
       {/* Billboard */}
       <section className="tp-hero">
@@ -114,7 +121,7 @@ export default function TitlePage({ brand, brands }: Props) {
           </span>
           <h1 className="tp-title">{brand.name}</h1>
 
-          {brand.badge && (
+          {brand.badge === "MAIN" && (
             <p className="tp-top">
               <span className="tp-top-badge">
                 <small>TOP</small>
@@ -248,7 +255,7 @@ export default function TitlePage({ brand, brands }: Props) {
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.5, ease: EASE_OUT, delay: (i % 4) * 0.05 }}
               >
-                <Link href={`/brands/${b.slug}`} className="tp-card-art" aria-label={`Open ${b.name}`}>
+                <Link href={`${basePath}/${b.slug}`} className="tp-card-art" aria-label={`Open ${b.name}`}>
                   <span className="tp-card-g" aria-hidden>
                     G
                   </span>
@@ -280,7 +287,7 @@ export default function TitlePage({ brand, brands }: Props) {
                       </svg>
                     </button>
                   </div>
-                  <Link href={`/brands/${b.slug}`} className="tp-card-name">
+                  <Link href={`${basePath}/${b.slug}`} className="tp-card-name">
                     {b.name}
                   </Link>
                   <p className="tp-card-desc">{b.tagline}</p>
@@ -345,6 +352,7 @@ export default function TitlePage({ brand, brands }: Props) {
             brand={brand}
             index={playing}
             nextBrand={nextBrand}
+            basePath={basePath}
             onChange={open}
             onClose={close}
             onProgress={saveProgress}
@@ -370,7 +378,7 @@ export default function TitlePage({ brand, brands }: Props) {
 }
 
 // Top bar: transparent over the billboard, solid once scrolled, with a series switcher on the right.
-function TitleNav({ brand, brands }: Props) {
+function TitleNav({ brand, brands, basePath, homeHash }: Required<Props>) {
   const [solid, setSolid] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -403,7 +411,7 @@ function TitleNav({ brand, brands }: Props) {
       </Link>
       <div className="tp-nav-links">
         <Link href="/">Home</Link>
-        <Link href="/#brands">Series</Link>
+        <Link href={`/${homeHash}`}>Series</Link>
         <a href="#episodes">Episodes</a>
         <a href="#more">More Like This</a>
         <a href="#about">About</a>
@@ -439,7 +447,7 @@ function TitleNav({ brand, brands }: Props) {
               {brands.map((b) => (
                 <Link
                   key={b.slug}
-                  href={`/brands/${b.slug}`}
+                  href={`${basePath}/${b.slug}`}
                   role="menuitem"
                   className={`tp-menu-item${b.slug === brand.slug ? " is-current" : ""}`}
                   onClick={() => setMenuOpen(false)}
@@ -450,8 +458,8 @@ function TitleNav({ brand, brands }: Props) {
                   {b.name}
                 </Link>
               ))}
-              <Link href="/#brands" role="menuitem" className="tp-menu-foot" onClick={() => setMenuOpen(false)}>
-                Back to Who are you watching?
+              <Link href={`/${homeHash}`} role="menuitem" className="tp-menu-foot" onClick={() => setMenuOpen(false)}>
+                {homeHash === "#brands" ? "Back to Who are you watching?" : "Back to Browse"}
               </Link>
             </motion.div>
           )}

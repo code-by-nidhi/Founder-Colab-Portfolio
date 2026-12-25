@@ -13,6 +13,8 @@ type Props = {
   brand: Brand;
   index: number;
   nextBrand: Brand;
+  /** Where the series pages live: /brands for the ventures, /courses for the courses. */
+  basePath?: string;
   onChange: (index: number) => void;
   onClose: () => void;
   onProgress: (index: number, progress: number) => void;
@@ -26,7 +28,7 @@ const PlayIcon = () => (
 
 // A full-screen reader for one episode, styled like a video player: progress along the bottom,
 // previous / next controls, and an "up next" countdown once the episode has been read to the end.
-export default function EpisodePlayer({ brand, index, nextBrand, onChange, onClose, onProgress }: Props) {
+export default function EpisodePlayer({ brand, index, nextBrand, basePath = "/brands", onChange, onClose, onProgress }: Props) {
   const episodes = brand.sections;
   const episode = episodes[index];
   const isLast = index === episodes.length - 1;
@@ -71,7 +73,7 @@ export default function EpisodePlayer({ brand, index, nextBrand, onChange, onClo
   useEffect(() => {
     if (countdown === null) return;
     if (countdown <= 0) {
-      if (isLast) router.push(`/brands/${nextBrand.slug}`);
+      if (isLast) router.push(`${basePath}/${nextBrand.slug}`);
       else onChange(index + 1);
       return;
     }
@@ -97,7 +99,7 @@ export default function EpisodePlayer({ brand, index, nextBrand, onChange, onClo
   }, [episodes.length, index, onChange, onClose]);
 
   const upNext = isLast
-    ? { label: "Next series", title: nextBrand.name, href: `/brands/${nextBrand.slug}` }
+    ? { label: "Next series", title: nextBrand.name, href: `${basePath}/${nextBrand.slug}` }
     : { label: `Episode ${index + 2}`, title: episodes[index + 1].title, href: null };
 
   return (

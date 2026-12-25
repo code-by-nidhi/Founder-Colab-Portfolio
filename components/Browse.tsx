@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import { motion } from "framer-motion";
 import { BRANDS, type BrandSection } from "@/lib/brands";
+import { COURSES } from "@/lib/courses";
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const PORTRAIT_SRC = "/gourav.webp";
@@ -33,7 +34,7 @@ const PlayIcon = () => (
 );
 
 // A horizontally scrolling row with arrow buttons, like a streaming catalogue.
-function Row({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+function Row({ id, title, note, children }: { id?: string; title: string; note?: string; children: React.ReactNode }) {
   const track = useRef<HTMLDivElement>(null);
   const scroll = (dir: 1 | -1) => {
     const el = track.current;
@@ -42,6 +43,7 @@ function Row({ title, note, children }: { title: string; note?: string; children
 
   return (
     <motion.section
+      id={id}
       className="row"
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -118,9 +120,9 @@ export default function Browse() {
       </div>
 
       <div className="rows">
-        <Row title="The Ventures" note={`${BRANDS.length} series`}>
-          {BRANDS.map((b) => (
-            <Link key={b.slug} href={`/brands/${b.slug}`} className="tile" style={brandStyle(b.colors)}>
+        <Row id="courses" title="The Courses" note={`Entrepreneurship & Startup Program · ${COURSES.length} courses`}>
+          {COURSES.map((b) => (
+            <Link key={b.slug} href={`/courses/${b.slug}`} className="tile" style={brandStyle(b.colors)}>
               <span className="tile-art">
                 <span className="tile-g" aria-hidden>
                   G
@@ -134,7 +136,7 @@ export default function Browse() {
                 </span>
                 <strong>{b.name}</strong>
                 <span className="tile-meta">
-                  {b.since ? <em>Since {b.since}</em> : <em>New</em>}
+                  {b.since ? <em>Since {b.since}</em> : <em>Course</em>}
                   <span>{b.sections.length} Episodes</span>
                   <span>{b.category}</span>
                 </span>
