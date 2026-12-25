@@ -7,6 +7,9 @@ export type BrandSection = {
   items?: { label: string; text: string }[];
 };
 
+/** An animated backdrop pattern for a course page (see components/title/CourseBackdrop.tsx). */
+export type CourseTheme = "spark" | "calendar" | "chart" | "circuit" | "spotlight" | "rocket" | "stairs";
+
 export type Brand = {
   slug: string;
   name: string;
@@ -20,6 +23,7 @@ export type Brand = {
   description: string;
   sections: BrandSection[];
   website?: string;
+  theme?: CourseTheme;
 };
 
 export const BRANDS: Brand[] = [

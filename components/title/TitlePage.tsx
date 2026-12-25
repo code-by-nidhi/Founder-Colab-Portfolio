@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { Brand } from "@/lib/brands";
 import { readingMinutes, teaser } from "@/lib/episodes";
 import { episodeKey, toggleIn, useWatch } from "@/lib/watch";
+import CourseBackdrop from "./CourseBackdrop";
 import EpisodePlayer from "./EpisodePlayer";
 
 const PORTRAIT_SRC = "/gourav.webp";
@@ -107,8 +108,9 @@ export default function TitlePage({ brand, brands, basePath = "/brands", homeHas
       <TitleNav brand={brand} brands={brands} basePath={basePath} homeHash={homeHash} />
 
       {/* Billboard */}
-      <section className="tp-hero">
+      <section className={`tp-hero${brand.theme ? " tp-hero--course" : ""}`}>
         <div className="tp-hero-bg" aria-hidden>
+          {brand.theme && <CourseBackdrop theme={brand.theme} />}
           <span className="tp-hero-mark">{brand.mark}</span>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}

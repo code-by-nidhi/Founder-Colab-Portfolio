@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import type { Brand } from "@/lib/brands";
 import { readingMinutes } from "@/lib/episodes";
+import CourseBackdrop from "./CourseBackdrop";
 
 const AUTONEXT_SECONDS = 10;
 
@@ -113,6 +114,7 @@ export default function EpisodePlayer({ brand, index, nextBrand, basePath = "/br
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
     >
+      {brand.theme && <CourseBackdrop theme={brand.theme} variant="player" />}
       <header className="player-bar">
         <button ref={closeRef} type="button" className="player-back" onClick={onClose} aria-label="Back to the series">
           <svg viewBox="0 0 24 24" aria-hidden>

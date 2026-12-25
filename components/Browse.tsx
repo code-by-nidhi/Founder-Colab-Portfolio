@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { motion } from "framer-motion";
 import { BRANDS, type BrandSection } from "@/lib/brands";
 import { COURSES } from "@/lib/courses";
+import CourseBackdrop from "@/components/title/CourseBackdrop";
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const PORTRAIT_SRC = "/gourav.webp";
@@ -124,6 +125,7 @@ export default function Browse() {
           {COURSES.map((b) => (
             <Link key={b.slug} href={`/courses/${b.slug}`} className="tile" style={brandStyle(b.colors)}>
               <span className="tile-art">
+                {b.theme && <CourseBackdrop theme={b.theme} variant="tile" />}
                 <span className="tile-g" aria-hidden>
                   G
                 </span>

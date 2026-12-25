@@ -83,6 +83,7 @@ const course = (c: Omit<Brand, "role">): Brand => ({ ...c, role: ROLE, sections:
 export const COURSES: Brand[] = [
   course({
     slug: "nextgen-entrepreneur",
+    theme: "spark",
     name: "NextGen Entrepreneur",
     tagline: "Build Today. Lead Tomorrow.",
     mark: "NE",
@@ -180,6 +181,7 @@ export const COURSES: Brand[] = [
   }),
   course({
     slug: "founder-30",
+    theme: "calendar",
     name: "Founder 30",
     tagline: "30 Days to Think and Build Like a Founder",
     mark: "F30",
@@ -301,6 +303,7 @@ export const COURSES: Brand[] = [
   }),
   course({
     slug: "the-entrepreneurs-playbook",
+    theme: "chart",
     name: "The Entrepreneur's Playbook",
     tagline: "Learn the Business of Building a Business",
     mark: "EP",
@@ -394,6 +397,7 @@ export const COURSES: Brand[] = [
   }),
   course({
     slug: "the-ai-startup-playbook",
+    theme: "circuit",
     name: "The AI Startup Playbook",
     tagline: "AI-Driven Startup Strategies",
     mark: "AI",
@@ -511,6 +515,7 @@ export const COURSES: Brand[] = [
   }),
   course({
     slug: "pitch-to-win",
+    theme: "spotlight",
     name: "Pitch to Win",
     tagline: "Startup Pitching and Presentations",
     mark: "P2W",
@@ -607,6 +612,7 @@ export const COURSES: Brand[] = [
   }),
   course({
     slug: "startup-launchpad",
+    theme: "rocket",
     name: "Startup Launchpad",
     tagline: "Your First Step Towards Entrepreneurship",
     mark: "SL",
@@ -694,6 +700,7 @@ export const COURSES: Brand[] = [
   }),
   course({
     slug: "from-skill-to-startup",
+    theme: "stairs",
     name: "From Skill to Startup",
     tagline: "Turning Technical Skills into a Business",
     mark: "S2S",

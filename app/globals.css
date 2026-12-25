@@ -2805,3 +2805,330 @@ a {
     animation: none;
   }
 }
+
+/* ============ Course backdrops (themed, animated patterns behind course pages) ============ */
+
+.cb {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cb svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Banner: a slow push-in, like a streaming billboard's key art. */
+.cb--hero svg {
+  transform-origin: 75% 50%;
+  animation: cb-zoom 28s ease-in-out infinite alternate;
+}
+
+/* Episode reader: the same pattern, faint and still enough to read over. */
+.cb--player {
+  z-index: -1;
+  opacity: 0.22;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+}
+
+/* A coloured glow that drifts slowly across the course banner. */
+.tp-hero--course .tp-hero-bg::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--c1) 28%, transparent), transparent 35%),
+    radial-gradient(circle at 70% 70%, color-mix(in srgb, var(--c2) 30%, transparent), transparent 40%);
+  animation: cb-drift 22s ease-in-out infinite alternate;
+  mix-blend-mode: screen;
+}
+
+/* The course's letters slide slowly behind everything. */
+.tp-hero--course .tp-hero-mark {
+  opacity: 0.35;
+  animation: cb-slide 36s ease-in-out infinite alternate;
+}
+
+/* Shared marks */
+
+.cb-line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--c1) 45%, transparent);
+  stroke-width: 2;
+}
+
+.cb-dot,
+.cb-node {
+  fill: var(--c1);
+  filter: drop-shadow(0 0 8px var(--c1));
+}
+
+.cb-glow {
+  fill: color-mix(in srgb, var(--c1) 22%, transparent);
+  filter: blur(60px);
+  animation: cb-breathe 6s ease-in-out infinite alternate;
+}
+
+.cb-twinkle {
+  animation: cb-twinkle 4s ease-in-out infinite;
+}
+
+.cb-draw {
+  stroke-dasharray: 1600;
+  stroke-dashoffset: 1600;
+  animation: cb-draw 7s ease-in-out infinite;
+}
+
+.cb-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cb-pulse 2s ease-in-out infinite;
+}
+
+.cb-trend {
+  fill: none;
+  stroke: var(--c1);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 10px var(--c1));
+}
+
+/* Founder 30: calendar */
+
+.cb-cell {
+  fill: rgba(255, 255, 255, 0.03);
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 1.5;
+}
+
+.cb-cell-on {
+  fill: color-mix(in srgb, var(--c1) 55%, transparent);
+  stroke: var(--c1);
+  stroke-width: 2;
+  opacity: 0;
+  animation: cb-tick 15s linear infinite;
+}
+
+.cb-num {
+  fill: rgba(255, 255, 255, 0.55);
+  font: 600 22px var(--font-display, sans-serif);
+}
+
+/* Entrepreneur's Playbook: chart */
+
+.cb-grid {
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 1;
+}
+
+.cb-bar {
+  fill: color-mix(in srgb, var(--c2) 70%, transparent);
+  stroke: color-mix(in srgb, var(--c1) 60%, transparent);
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: cb-grow 7s ease-in-out infinite;
+}
+
+/* AI Startup Playbook: circuit */
+
+.cb-flow {
+  fill: none;
+  stroke: var(--c1);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 60 1400;
+  filter: drop-shadow(0 0 6px var(--c1));
+  animation: cb-flow 5s linear infinite;
+}
+
+.cb-chip {
+  fill: color-mix(in srgb, var(--c2) 80%, #000);
+  stroke: var(--c1);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 24px var(--c1));
+}
+
+.cb-chip-text {
+  fill: #fff;
+  font: 700 40px var(--font-display, sans-serif);
+}
+
+/* Pitch to Win: spotlights */
+
+.cb-beam {
+  fill: url(#cb-beam);
+  mix-blend-mode: screen;
+  animation: cb-sway 8s ease-in-out infinite alternate;
+}
+
+.cb-stage {
+  fill: color-mix(in srgb, var(--c1) 30%, transparent);
+  filter: blur(18px);
+}
+
+.cb-dust {
+  fill: rgba(255, 255, 255, 0.7);
+  animation: cb-float 12s linear infinite;
+}
+
+/* Startup Launchpad: rocket */
+
+.cb-stars {
+  animation: cb-stars 30s linear infinite;
+}
+
+.cb-star {
+  fill: rgba(255, 255, 255, 0.75);
+}
+
+.cb-trail {
+  fill: none;
+  stroke: color-mix(in srgb, var(--c1) 35%, transparent);
+  stroke-width: 40;
+  stroke-linecap: round;
+  filter: blur(14px);
+}
+
+.cb-trail-core {
+  fill: none;
+  stroke: var(--c1);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.cb-rocket {
+  animation: cb-bob 3s ease-in-out infinite;
+}
+
+.cb-rocket-body {
+  fill: #f2f2f2;
+}
+
+.cb-rocket-window {
+  fill: var(--c2);
+  stroke: var(--c1);
+  stroke-width: 4;
+}
+
+.cb-rocket-fin {
+  fill: var(--c1);
+}
+
+.cb-flame {
+  fill: #ffb347;
+  transform-box: fill-box;
+  transform-origin: top;
+  filter: drop-shadow(0 0 12px #ff7a00);
+  animation: cb-flame 0.25s ease-in-out infinite alternate;
+}
+
+/* From Skill to Startup: steps */
+
+.cb-step {
+  fill: rgba(255, 255, 255, 0.03);
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 1.5;
+}
+
+.cb-step-on {
+  fill: color-mix(in srgb, var(--c1) 45%, transparent);
+  stroke: var(--c1);
+  stroke-width: 2;
+  opacity: 0;
+  animation: cb-climb 6s ease-in-out infinite;
+}
+
+.cb-step-text {
+  fill: rgba(255, 255, 255, 0.8);
+  font: 600 20px var(--font-display, sans-serif);
+}
+
+.cb-arrow {
+  fill: none;
+  stroke: var(--c1);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Course cards in the home page row: the pattern on a deeper version of the course colour. */
+.tile-art:has(.cb--tile) {
+  background:
+    radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--c1) 55%, transparent), transparent 60%),
+    linear-gradient(135deg, color-mix(in srgb, var(--c2) 85%, #000), #080808);
+}
+
+.cb--tile {
+  opacity: 0.7;
+  transition: opacity 0.35s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tile:hover .cb--tile,
+.tile:focus-visible .cb--tile {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.tile-art > .tile-mark {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+}
+
+/* Keyframes */
+
+@keyframes cb-zoom { from { transform: scale(1); } to { transform: scale(1.09) translateX(-1.5%); } }
+@keyframes cb-drift { from { transform: translate(-6%, -4%); } to { transform: translate(8%, 6%); } }
+@keyframes cb-slide { from { translate: 0 -50%; } to { translate: -8% -50%; } }
+@keyframes cb-breathe { from { opacity: 0.6; } to { opacity: 1; } }
+@keyframes cb-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes cb-draw {
+  0% { stroke-dashoffset: 1600; opacity: 1; }
+  55% { stroke-dashoffset: 0; opacity: 1; }
+  85% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes cb-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.6); } }
+@keyframes cb-tick {
+  0% { opacity: 0; }
+  2% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes cb-grow {
+  0% { transform: scaleY(0.15); }
+  45%, 85% { transform: scaleY(1); }
+  100% { transform: scaleY(0.15); }
+}
+@keyframes cb-flow { from { stroke-dashoffset: 1460; } to { stroke-dashoffset: 0; } }
+@keyframes cb-sway { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes cb-float {
+  0% { transform: translateY(0); opacity: 0; }
+  20%, 80% { opacity: 1; }
+  100% { transform: translateY(-160px); opacity: 0; }
+}
+@keyframes cb-stars { from { transform: translateY(0); } to { transform: translateY(900px); } }
+@keyframes cb-bob { 0%, 100% { translate: 0 0; } 50% { translate: 6px -10px; } }
+@keyframes cb-flame { from { transform: scaleY(0.75); } to { transform: scaleY(1.15); } }
+@keyframes cb-climb {
+  0% { opacity: 0; }
+  12%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb *,
+  .cb svg,
+  .tp-hero--course .tp-hero-bg::after,
+  .tp-hero--course .tp-hero-mark {
+    animation: none !important;
+  }
+  .cb-draw { stroke-dashoffset: 0; }
+  .cb-cell-on,
+  .cb-step-on { opacity: 1; }
+}
