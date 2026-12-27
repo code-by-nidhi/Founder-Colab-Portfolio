@@ -744,6 +744,12 @@ a {
   text-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
 }
 
+/* The thin border keeps the black tile visible on the dark page. */
+.pick--black .pick-avatar {
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
 /* Time left before the spotlight moves on. */
 .pick-progress {
   position: absolute;

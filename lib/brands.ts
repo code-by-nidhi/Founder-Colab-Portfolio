@@ -20,6 +20,8 @@ export type Brand = {
   /** Shown instead of `mark` when set. Use a transparent PNG that reads on a dark background. */
   logo?: string;
   colors: [string, string];
+  /** Black picker tile instead of `colors`, for a logo that blends into its own brand colours. */
+  blackTile?: boolean;
   badge?: string;
   since?: string;
   category: string;
@@ -300,6 +302,7 @@ export const BRANDS: Brand[] = [
     tagline: "Learn from anywhere",
     mark: "VA",
     colors: ["#d65fe0", "#3b1f8f"],
+    blackTile: true,
     category: "E-learning",
     role: "ONLINE LEARNING · PERSONALISED MENTORSHIP",
     description:

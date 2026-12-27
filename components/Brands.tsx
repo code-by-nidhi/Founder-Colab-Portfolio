@@ -142,7 +142,7 @@ export default function Brands() {
               >
                 <Link
                   href={`/brands/${b.slug}`}
-                  className={`pick${i === active ? " is-active" : ""}`}
+                  className={`pick${b.blackTile ? " pick--black" : ""}${i === active ? " is-active" : ""}`}
                   style={brandStyle(b.colors)}
                   aria-current={i === active ? "true" : undefined}
                   onPointerDown={(e) => (lastPointer.current = e.pointerType)}
