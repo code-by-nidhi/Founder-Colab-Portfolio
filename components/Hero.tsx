@@ -11,7 +11,7 @@ const NAME = "GOURAV GUPTA";
 const BOTTOM_TEXT = "FOUNDER · EDUCATOR · MENTOR";
 const PROFILE_SRC = "/portraits/smiling.webp";
 // Set to a video URL (e.g. "/showreel.mp4") to play it when the play button is clicked.
-const VIDEO_SRC = "";
+const VIDEO_SRC = "/showreel.mp4";
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const EASE_IN_OUT: [number, number, number, number] = [0.76, 0, 0.24, 1];
